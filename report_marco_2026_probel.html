@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PROBEL · Análise de Março 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #070e18;
+    color: #eaf2ff;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #0d1b2a; }
+  ::-webkit-scrollbar-thumb { background: #1e3050; border-radius: 4px; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(180deg, #0a1628 0%, #070e18 100%);
+    border-bottom: 1px solid #1e3050;
+    padding: 32px 40px 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .brand-line {
+    width: 8px; height: 32px;
+    background: linear-gradient(180deg, #00c2ff, #0066cc);
+    border-radius: 4px;
+  }
+  .brand-label {
+    font-size: 11px; font-weight: 600; color: #00c2ff;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    font-family: 'DM Mono', monospace;
+  }
+  h1 {
+    font-size: 36px; font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    line-height: 1.1; color: #eaf2ff;
+  }
+  .header-sub { margin-top: 8px; color: #5577aa; font-size: 14px; }
+  .header-kpi-box {
+    background: #0d1b2a;
+    border: 1px solid #1e3050;
+    border-radius: 16px;
+    padding: 16px 24px;
+    text-align: right;
+  }
+  .header-kpi-label {
+    font-size: 11px; color: #5577aa;
+    font-family: 'DM Mono', monospace; margin-bottom: 4px;
+  }
+  .header-kpi-value {
+    font-size: 32px; font-weight: 800;
+    font-family: 'Syne', sans-serif; color: #00c2ff;
+  }
+  .header-kpi-meta { font-size: 12px; margin-top: 4px; }
+  .meta-ok { color: #fbbf24; font-weight: 700; }
+  .meta-dim { color: #5577aa; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    border-bottom: 1px solid #1e3050;
+    margin-bottom: -1px;
+  }
+  .tab-btn {
+    padding: 10px 22px;
+    font-size: 13px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    background: transparent; border: none;
+    border-bottom: 2px solid transparent;
+    color: #5577aa; cursor: pointer;
+    transition: color 0.2s;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: #00c2ff; }
+  .tab-btn.active { color: #00c2ff; border-bottom-color: #00c2ff; }
+
+  /* CONTENT */
+  .content {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 40px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: flex; flex-direction: column; gap: 24px; }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+  }
+  .kpi-card {
+    background: linear-gradient(135deg, #0d1b2a 60%, #112233);
+    border: 1px solid #1e3050;
+    border-radius: 16px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent, #00c2ff);
+  }
+  .kpi-label {
+    font-size: 11px; font-weight: 600; color: #5577aa;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 26px; font-weight: 800;
+    font-family: 'Syne', sans-serif; color: #eaf2ff; line-height: 1.1;
+  }
+  .kpi-sub { font-size: 12px; color: #6688aa; margin-top: 4px; }
+  .kpi-badge {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* PANEL CARDS */
+  .panel-card {
+    background: #0d1b2a;
+    border: 1px solid #1e3050;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .panel-title {
+    font-size: 14px; font-weight: 600; color: #8899aa;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+
+  /* GRID 2 COL */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* PIE WRAPPER */
+  .pie-wrapper {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .pie-legend {
+    display: flex; justify-content: space-around; width: 100%; margin-top: 12px;
+  }
+  .pie-legend-item { text-align: center; }
+  .pie-legend-pct {
+    font-size: 18px; font-weight: 800;
+    font-family: 'Syne', sans-serif;
+  }
+  .pie-legend-label { font-size: 11px; color: #5577aa; }
+
+  /* GAUGE */
+  .gauges-row {
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 16px;
+  }
+  .gauge-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .gauge-label { font-size: 11px; color: #8899aa; text-align: center; line-height: 1.3; }
+
+  /* GAP BOX */
+  .gap-box {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: #0a1628;
+    border-radius: 10px;
+    border: 1px solid #1e3050;
+  }
+  .gap-box-label { font-size: 12px; color: #8899aa; margin-bottom: 6px; }
+  .gap-box-value {
+    font-size: 20px; font-weight: 800;
+    font-family: 'Syne', sans-serif; color: #fbbf24;
+  }
+  .gap-box-sub { font-size: 11px; color: #5577aa; margin-top: 4px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #0a1628; }
+  th {
+    padding: 10px 16px; text-align: left;
+    color: #5577aa; font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-family: 'DM Mono', monospace;
+  }
+  td { padding: 12px 16px; border-top: 1px solid #1e3050; }
+  tbody tr:hover { background: #0d1b2a; }
+  .dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .bar-wrap {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bar-bg {
+    width: 60px; height: 6px;
+    background: #1e3050; border-radius: 3px; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* ML BOX */
+  .ml-box {
+    background: linear-gradient(135deg, #1a1000, #0d1b2a);
+    border: 1px solid #FFE60033;
+    border-radius: 16px;
+    padding: 24px;
+    border-left: 4px solid #FFE600;
+  }
+  .ml-box-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .ml-box-title {
+    font-size: 16px; font-weight: 700; color: #FFE600;
+    font-family: 'Syne', sans-serif;
+  }
+  .ml-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px;
+  }
+  .ml-stat { text-align: center; }
+  .ml-stat-val {
+    font-size: 22px; font-weight: 800;
+    font-family: 'Syne', sans-serif; color: #FFE600;
+  }
+  .ml-stat-label { font-size: 11px; color: #8899aa; margin-top: 4px; }
+
+  /* VTEX HIGHLIGHTS */
+  .vtex-highlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .vtex-highlight-item {
+    background: #0a1628;
+    border: 1px solid #1e3050;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .vtex-hl-label { font-size: 11px; color: #5577aa; margin-bottom: 4px; }
+  .vtex-hl-val {
+    font-size: 18px; font-weight: 800;
+    font-family: 'Syne', sans-serif; color: #eaf2ff;
+  }
+  .vtex-hl-sub { font-size: 11px; color: #8899aa; margin-top: 3px; }
+
+  /* INSIGHTS */
+  .insight-card {
+    background: #0d1b2a;
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .insight-card:hover { transform: translateY(-2px); }
+  .insight-header {
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .insight-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+  .insight-title {
+    font-size: 15px; font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    margin-bottom: 8px;
+  }
+  .insight-desc {
+    font-size: 13px; color: #8899aa;
+    line-height: 1.7; margin-bottom: 14px;
+  }
+  .insight-actions { display: flex; flex-direction: column; gap: 6px; }
+  .insight-action {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .action-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .action-text { font-size: 12px; color: #aac; line-height: 1.6; }
+
+  /* SUMMARY BOX */
+  .summary-box {
+    background: linear-gradient(135deg, #0a1628, #0d1b2a);
+    border: 1px solid #1e3050;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .summary-title {
+    font-size: 16px; font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    color: #eaf2ff; margin-bottom: 6px;
+  }
+  .summary-text { color: #8899aa; font-size: 13px; line-height: 1.7; }
+  .hl-blue { color: #00c2ff; font-weight: 700; }
+  .hl-yellow { color: #fbbf24; font-weight: 700; }
+  .hl-gold { color: #FFE600; font-weight: 700; }
+
+  /* CHART CONTAINERS */
+  .chart-container { position: relative; }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px 20px 0; }
+    .content { padding: 0 16px; }
+    h1 { font-size: 24px; }
+    .kpi-value { font-size: 20px; }
+    .vtex-highlights { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="header-top">
+      <div>
+        <div class="brand-bar">
+          <div class="brand-line"></div>
+          <span class="brand-label">PROBEL · E-commerce Report</span>
+        </div>
+        <h1>Análise de Março 2026</h1>
+        <p class="header-sub">VTEX + 13 Marketplaces · 31 dias · Gerado em 01/04/2026</p>
+      </div>
+      <div class="header-kpi-box">
+        <div class="header-kpi-label">RECEITA TOTAL MARÇO</div>
+        <div class="header-kpi-value">R$ 2,08M</div>
+        <div class="header-kpi-meta">
+          <span class="meta-ok">99,0% da meta</span>
+          <span class="meta-dim"> · Meta: R$ 2,10M</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('overview')">Visão Geral</button>
+      <button class="tab-btn" onclick="switchTab('vtex')">VTEX</button>
+      <button class="tab-btn" onclick="switchTab('mkt')">Marketplaces</button>
+      <button class="tab-btn" onclick="switchTab('insights')">Insights Abril</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ===== OVERVIEW ===== -->
+  <div id="tab-overview" class="tab-panel active">
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent:#00c2ff">
+        <div class="kpi-badge" style="background:#78350f;color:#eaf2ff;">99,0%</div>
+        <div class="kpi-label">Receita Total</div>
+        <div class="kpi-value">R$ 2,08M</div>
+        <div class="kpi-sub">Meta: R$ 2,10M</div>
+      </div>
+      <div class="kpi-card" style="--accent:#a855f7">
+        <div class="kpi-label">Pedidos Totais</div>
+        <div class="kpi-value">1.080</div>
+        <div class="kpi-sub">VTEX 522 · MKT 558</div>
+      </div>
+      <div class="kpi-card" style="--accent:#f59e0b">
+        <div class="kpi-label">Ticket Médio</div>
+        <div class="kpi-value">R$ 1.925</div>
+        <div class="kpi-sub">VTEX R$2.170 · MKT R$1.696</div>
+      </div>
+      <div class="kpi-card" style="--accent:#10b981">
+        <div class="kpi-label">Sessões GA4</div>
+        <div class="kpi-value">129.555</div>
+        <div class="kpi-sub">109.418 usuários</div>
+      </div>
+      <div class="kpi-card" style="--accent:#e11d48">
+        <div class="kpi-label">Taxa Conversão</div>
+        <div class="kpi-value">0,83%</div>
+        <div class="kpi-sub">Pedidos / Sessões</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Donut -->
+      <div class="panel-card">
+        <div class="panel-title">Mix de Canal</div>
+        <div class="pie-wrapper">
+          <canvas id="pieChart" width="240" height="200" style="max-width:240px;"></canvas>
+          <div class="pie-legend">
+            <div class="pie-legend-item">
+              <div class="pie-legend-pct" style="color:#00C2FF;">54,5%</div>
+              <div class="pie-legend-label">VTEX</div>
+            </div>
+            <div class="pie-legend-item">
+              <div class="pie-legend-pct" style="color:#FF6B35;">45,5%</div>
+              <div class="pie-legend-label">Marketplaces</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atingimento -->
+      <div class="panel-card">
+        <div class="panel-title">Atingimento de Metas</div>
+        <div class="gauges-row">
+          <div class="gauge-item">
+            <svg width="100" height="65" viewBox="0 0 100 65">
+              <path d="M10 58 A40 40 0 0 1 90 58" fill="none" stroke="#1e2a3a" stroke-width="10" stroke-linecap="round"/>
+              <path d="M10 58 A40 40 0 0 1 90 58" fill="none" stroke="#00c2ff" stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="117 125" stroke-dashoffset="0"/>
+              <text x="50" y="56" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="DM Mono,monospace">99,0%</text>
+            </svg>
+            <span class="gauge-label">Total Geral</span>
+          </div>
+          <div class="gauge-item">
+            <svg width="100" height="65" viewBox="0 0 100 65">
+              <path d="M10 58 A40 40 0 0 1 90 58" fill="none" stroke="#1e2a3a" stroke-width="10" stroke-linecap="round"/>
+              <path d="M10 58 A40 40 0 0 1 90 58" fill="none" stroke="#a855f7" stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="111 125"/>
+              <text x="50" y="56" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="DM Mono,monospace">94,4%</text>
+            </svg>
+            <span class="gauge-label">VTEX</span>
+          </div>
+          <div class="gauge-item">
+            <svg width="100" height="65" viewBox="0 0 100 65">
+              <path d="M10 58 A40 40 0 0 1 90 58" fill="none" stroke="#1e2a3a" stroke-width="10" stroke-linecap="round"/>
+              <path d="M10 58 A40 40 0 0 1 90 58" fill="none" stroke="#FF6B35" stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="125 125"/>
+              <text x="50" y="56" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="DM Mono,monospace">105%</text>
+            </svg>
+            <span class="gauge-label">Marketplaces</span>
+          </div>
+        </div>
+        <div class="gap-box">
+          <div class="gap-box-label">Faltou para meta geral:</div>
+          <div class="gap-box-value">R$ 20.949</div>
+          <div class="gap-box-sub">MKT superou em R$ 46.408 · VTEX ficou R$ 67.357 abaixo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar Chart Top Canais -->
+    <div class="panel-card">
+      <div class="panel-title">Top Canais por Receita</div>
+      <div class="chart-container" style="height:240px;">
+        <canvas id="topCanaisChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== VTEX ===== -->
+  <div id="tab-vtex" class="tab-panel">
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent:#00c2ff">
+        <div class="kpi-badge" style="background:#78350f;color:#eaf2ff;">94,4%</div>
+        <div class="kpi-label">Receita VTEX</div>
+        <div class="kpi-value">R$ 1,13M</div>
+        <div class="kpi-sub">Meta: R$ 1,20M</div>
+      </div>
+      <div class="kpi-card" style="--accent:#a855f7">
+        <div class="kpi-label">Pedidos VTEX</div>
+        <div class="kpi-value">522</div>
+        <div class="kpi-sub">522 pedidos no mês</div>
+      </div>
+      <div class="kpi-card" style="--accent:#f59e0b">
+        <div class="kpi-label">Ticket Médio</div>
+        <div class="kpi-value">R$ 2.170</div>
+        <div class="kpi-sub">~R$ 2.170 por pedido</div>
+      </div>
+      <div class="kpi-card" style="--accent:#e11d48">
+        <div class="kpi-label">Média Diária</div>
+        <div class="kpi-value">R$ 36.537</div>
+        <div class="kpi-sub">Meta diária: R$ 38.710</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">Vendas VTEX — Diário (Março 2026)</div>
+      <div class="chart-container" style="height:280px;">
+        <canvas id="vtexDailyChart"></canvas>
+      </div>
+      <div style="font-size:11px;color:#5577aa;margin-top:8px;text-align:right;">
+        🔵 Azul claro = acima da meta diária · Azul escuro = abaixo
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">Destaques VTEX</div>
+      <div class="vtex-highlights">
+        <div class="vtex-highlight-item">
+          <div class="vtex-hl-label">🏆 Melhor dia</div>
+          <div class="vtex-hl-val">04/Mar</div>
+          <div class="vtex-hl-sub">R$ 88.363 · 33 pedidos</div>
+        </div>
+        <div class="vtex-highlight-item">
+          <div class="vtex-hl-label">📉 Pior dia</div>
+          <div class="vtex-hl-val">13/Mar</div>
+          <div class="vtex-hl-sub">R$ 15.100 · 8 pedidos</div>
+        </div>
+        <div class="vtex-highlight-item">
+          <div class="vtex-hl-label">📅 Dias acima da meta diária</div>
+          <div class="vtex-hl-val">10 dias</div>
+          <div class="vtex-hl-sub">Meta dia: R$ 38.710</div>
+        </div>
+        <div class="vtex-highlight-item">
+          <div class="vtex-hl-label">📊 Variabilidade</div>
+          <div class="vtex-hl-val">Alta</div>
+          <div class="vtex-hl-sub">Pico 5,8x maior que vale</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== MARKETPLACES ===== -->
+  <div id="tab-mkt" class="tab-panel">
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent:#FF6B35">
+        <div class="kpi-badge" style="background:#16532d;color:#eaf2ff;">105,2%</div>
+        <div class="kpi-label">Receita Marketplaces</div>
+        <div class="kpi-value">R$ 946K</div>
+        <div class="kpi-sub">Meta: R$ 900K</div>
+      </div>
+      <div class="kpi-card" style="--accent:#a855f7">
+        <div class="kpi-label">Pedidos MKT</div>
+        <div class="kpi-value">558</div>
+        <div class="kpi-sub">558 pedidos</div>
+      </div>
+      <div class="kpi-card" style="--accent:#f59e0b">
+        <div class="kpi-label">Ticket Médio MKT</div>
+        <div class="kpi-value">R$ 1.696</div>
+        <div class="kpi-sub">Por pedido</div>
+      </div>
+      <div class="kpi-card" style="--accent:#e11d48">
+        <div class="kpi-label">Canais Ativos</div>
+        <div class="kpi-value">9 de 13</div>
+        <div class="kpi-sub">4 sem receita no mês</div>
+      </div>
+    </div>
+
+    <div class="panel-card" style="padding:0;">
+      <div style="padding:20px 24px 16px;border-bottom:1px solid #1e3050;">
+        <div class="panel-title" style="margin:0;">Desempenho por Canal</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Canal</th>
+              <th>Receita</th>
+              <th>Pedidos</th>
+              <th>Ticket Médio</th>
+              <th>Meta</th>
+              <th>Atingimento</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="mktTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ml-box">
+      <div class="ml-box-header">
+        <span style="font-size:24px;">🏆</span>
+        <div class="ml-box-title">Mercado Livre — Canal Dominante</div>
+      </div>
+      <div class="ml-stats">
+        <div class="ml-stat">
+          <div class="ml-stat-val">83,6%</div>
+          <div class="ml-stat-label">Share no MKT</div>
+        </div>
+        <div class="ml-stat">
+          <div class="ml-stat-val">R$ 791K</div>
+          <div class="ml-stat-label">Receita</div>
+        </div>
+        <div class="ml-stat">
+          <div class="ml-stat-val">+R$ 90K</div>
+          <div class="ml-stat-label">vs Meta (+12,9%)</div>
+        </div>
+        <div class="ml-stat">
+          <div class="ml-stat-val">464</div>
+          <div class="ml-stat-label">Pedidos</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== INSIGHTS ABRIL ===== -->
+  <div id="tab-insights" class="tab-panel">
+
+    <div class="summary-box">
+      <div class="summary-title">📊 Resumo de Março para Embasar Abril</div>
+      <p class="summary-text">
+        Março fechou em <span class="hl-blue">99,0%</span> da meta global — apenas
+        <span class="hl-yellow">R$ 20.949</span> de gap. Os Marketplaces puxaram o resultado,
+        superando a meta em +5,2%, enquanto a VTEX ficou 5,6% abaixo. O Mercado Livre sozinho
+        respondeu por <span class="hl-gold">38,1%</span> de toda a receita.
+      </p>
+    </div>
+
+    <div id="insightsContainer"></div>
+
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA =====================
+const VTEX_DAILY = [
+  46878.84, 54735.58, 36213.28, 88363.20, 42436.22, 51514.12, 30370.93,
+  25562.29, 43668.09, 43477.34, 60177.36, 19497.16, 15100.00, 34053.76,
+  49638.58, 45199.78, 39878.07, 38571.02, 16097.18, 23564.34, 16751.25,
+  34995.32, 25110.66, 36595.27, 49878.61, 30749.54, 31397.68, 19359.16,
+  22724.52, 32050.98, 28033.44
+];
+const META_DIA_VTEX = 1200000 / 31;
+
+const MKT_CANAIS = [
+  { canal: "Mercado Livre", vendas: 791310.80, pedidos: 464, meta: 701000, cor: "#FFE600" },
+  { canal: "Casas Bahia",   vendas: 89574.22,  pedidos: 62,  meta: 45000,  cor: "#E63946" },
+  { canal: "Magazine Luiza",vendas: 33224.74,  pedidos: 15,  meta: 50000,  cor: "#457B9D" },
+  { canal: "Madeira Madeira",vendas:12453.93,  pedidos: 8,   meta: 21000,  cor: "#2A9D8F" },
+  { canal: "Shopee",        vendas: 12089.66,  pedidos: 5,   meta: 20000,  cor: "#FF6B35" },
+  { canal: "WebContinental",vendas: 3428.00,   pedidos: 1,   meta: 5400,   cor: "#6C63FF" },
+  { canal: "Le Biscuit",    vendas: 2484.23,   pedidos: 1,   meta: 5000,   cor: "#F4A261" },
+  { canal: "Casa & Video",  vendas: 945.92,    pedidos: 1,   meta: 3000,   cor: "#264653" },
+  { canal: "Zema",          vendas: 896.00,    pedidos: 1,   meta: 25000,  cor: "#A8DADC" },
+  { canal: "Amazon",        vendas: 0,         pedidos: 0,   meta: 5000,   cor: "#FF9900" },
+  { canal: "Sicredi",       vendas: 0,         pedidos: 0,   meta: 7000,   cor: "#4CAF50" },
+  { canal: "Carrefour",     vendas: 0,         pedidos: 0,   meta: 10000,  cor: "#1565C0" },
+  { canal: "Leroy Merlin",  vendas: 0,         pedidos: 0,   meta: 1200,   cor: "#8BC34A" },
+];
+
+const INSIGHTS = [
+  {
+    cor: "#4ade80", icon: "🚀",
+    titulo: "Prioridade 1 — Fechar o gap da VTEX",
+    desc: "VTEX ficou R$ 67.356 abaixo da meta. Com ticket médio de R$ 2.170, bastam ~31 pedidos extras para compensar. Foco em remarketing para base ativa, ativação de cupons no final de semana (os dias mais fracos foram sábados/domingos) e campanhas de upsell nos produtos de maior volume.",
+    acoes: [
+      "Criar campanha de e-mail para carrinhos abandonados (identificados pelo GA4: 195 add-to-cart vs 26 transações/dia no dia 01)",
+      "Ofertas especiais sexta–domingo onde a VTEX mostrou queda consistente",
+      "Revisar taxa de conversão: ~0,6% — abaixo do benchmark e-commerce de ~1,5%"
+    ]
+  },
+  {
+    cor: "#a855f7", icon: "⚡",
+    titulo: "Prioridade 2 — Ativar canais inativos",
+    desc: "Amazon, Sicredi, Carrefour e Leroy Merlin ficaram zerados em março, representando R$ 23.200 de meta não disputada. Carrefour (meta R$10k) e Amazon (meta R$5k) são as maiores oportunidades de recuperação rápida.",
+    acoes: [
+      "Verificar integrações e status de catálogo da Amazon e Carrefour",
+      "Checar inadimplência ou bloqueios de conta com Sicredi",
+      "Priorizar ativação por potencial: Carrefour > Amazon > Sicredi > Leroy"
+    ]
+  },
+  {
+    cor: "#FFE600", icon: "📈",
+    titulo: "Prioridade 3 — Escalar Mercado Livre",
+    desc: "Mercado Livre performou 12,9% acima da meta com ticket médio de R$ 1.705. A concentração de 83,6% da receita de MKT em um único canal é risco, mas também sinal de excelência operacional.",
+    acoes: [
+      "Aumentar meta de ML para Abril (~R$ 780–820K) e alocar mais SKUs",
+      "Identificar os top-10 produtos que puxaram os 464 pedidos e garantir estoque",
+      "Testar categorias novas no ML com base nos produtos de maior conversão em março"
+    ]
+  },
+  {
+    cor: "#f97316", icon: "📉",
+    titulo: "Atenção — Shopee, Madeira Madeira e Magazine Luiza",
+    desc: "Shopee atingiu apenas 60% da meta (R$12K vs R$20K), Madeira Madeira 59% e Magalu 66%. São canais com potencial mas que precisam de atenção em mix de produtos e precificação.",
+    acoes: [
+      "Shopee: avaliar se o portfólio está adequado ao perfil da plataforma (ticket R$2.418 mas só 5 pedidos)",
+      "Magalu: 15 pedidos — verificar se os anúncios estão ativos e bem posicionados",
+      "Madeira Madeira: ticket de R$1.556 é saudável, mas volume é baixo — ampliar catálogo"
+    ]
+  },
+  {
+    cor: "#00c2ff", icon: "🔍",
+    titulo: "Insight Analytics — Funil com oportunidade",
+    desc: "Com 129.555 sessões e 109.418 usuários, a taxa de conversão de 0,83% indica espaço para melhoria. Melhorar o funil em 0,3pp poderia gerar ~390 pedidos extras mensais.",
+    acoes: [
+      "Investigar abandono entre 'adicionar ao carrinho' e 'transação' — gap expressivo no GA4",
+      "Testar novas landing pages ou simplificação do checkout na VTEX",
+      "Ativar retargeting para usuários que acessaram mas não converteram"
+    ]
+  },
+];
+
+// ===================== TABS =====================
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===================== CHART.JS DEFAULTS =====================
+Chart.defaults.color = '#5577aa';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+// ===================== PIE CHART =====================
+new Chart(document.getElementById('pieChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['VTEX', 'Marketplaces'],
+    datasets: [{
+      data: [1132643.57, 946407.50],
+      backgroundColor: ['#00C2FF', '#FF6B35'],
+      borderColor: '#070e18',
+      borderWidth: 3,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ' R$ ' + ctx.raw.toLocaleString('pt-BR', {maximumFractionDigits:0})
+        },
+        backgroundColor: '#0d1b2a',
+        borderColor: '#1e3050',
+        borderWidth: 1,
+        titleColor: '#8899aa',
+        bodyColor: '#eaf2ff',
+      }
+    }
+  }
+});
+
+// ===================== TOP CANAIS BAR =====================
+new Chart(document.getElementById('topCanaisChart'), {
+  type: 'bar',
+  data: {
+    labels: ['VTEX', 'Mercado Livre', 'Casas Bahia', 'Magazine Luiza', 'Madeira Madeira', 'Shopee'],
+    datasets: [{
+      data: [1132643.57, 791310.80, 89574.22, 33224.74, 12453.93, 12089.66],
+      backgroundColor: ['#00c2ff', '#FFE600', '#E63946', '#457B9D', '#2A9D8F', '#FF6B35'],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ' R$ ' + ctx.raw.toLocaleString('pt-BR', {maximumFractionDigits:0})
+        },
+        backgroundColor: '#0d1b2a',
+        borderColor: '#1e3050',
+        borderWidth: 1,
+        titleColor: '#8899aa',
+        bodyColor: '#eaf2ff',
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#5577aa', font: { size: 11 } } },
+      y: {
+        grid: { color: '#1e3050' },
+        ticks: {
+          color: '#5577aa', font: { size: 10 },
+          callback: v => v >= 1000000 ? 'R$' + (v/1000000).toFixed(1) + 'M' : 'R$' + (v/1000).toFixed(0) + 'K'
+        }
+      }
+    }
+  }
+});
+
+// ===================== VTEX DAILY BAR =====================
+const dias = Array.from({length:31}, (_,i) => String(i+1).padStart(2,'0'));
+new Chart(document.getElementById('vtexDailyChart'), {
+  type: 'bar',
+  data: {
+    labels: dias,
+    datasets: [{
+      data: VTEX_DAILY,
+      backgroundColor: VTEX_DAILY.map(v => v >= META_DIA_VTEX ? '#00c2ff' : '#1e4a6e'),
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: ctx => 'Dia ' + ctx[0].label + '/Mar',
+          label: ctx => ' R$ ' + ctx.raw.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})
+        },
+        backgroundColor: '#0d1b2a',
+        borderColor: '#1e3050',
+        borderWidth: 1,
+        titleColor: '#8899aa',
+        bodyColor: '#eaf2ff',
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#5577aa', font: { size: 9 } } },
+      y: {
+        grid: { color: '#1e3050' },
+        ticks: {
+          color: '#5577aa', font: { size: 10 },
+          callback: v => 'R$' + (v/1000).toFixed(0) + 'K'
+        }
+      }
+    }
+  }
+});
+
+// ===================== MKT TABLE =====================
+const tbody = document.getElementById('mktTableBody');
+MKT_CANAIS.forEach(c => {
+  const at = c.meta > 0 ? c.vendas / c.meta : 0;
+  const pctAt = (at * 100).toFixed(1) + '%';
+  const status = c.vendas === 0
+    ? { label: 'Sem dados', color: '#5577aa' }
+    : at >= 1 ? { label: '✓ Meta atingida', color: '#4ade80' }
+    : at >= 0.7 ? { label: '⚡ Próximo', color: '#fbbf24' }
+    : { label: '↓ Abaixo', color: '#f87171' };
+  const fmtR = n => n > 0 ? 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}) : '—';
+  const barW = Math.min(at, 1) * 100;
+  tbody.innerHTML += `
+    <tr>
+      <td style="font-weight:600;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dot" style="background:${c.cor};"></span>${c.canal}
+        </div>
+      </td>
+      <td class="mono" style="color:${c.vendas>0?'#eaf2ff':'#5577aa'}">${fmtR(c.vendas)}</td>
+      <td style="color:#8899aa;">${c.pedidos||'—'}</td>
+      <td class="mono" style="color:#8899aa;">${c.pedidos>0 ? fmtR(c.vendas/c.pedidos) : '—'}</td>
+      <td class="mono" style="color:#5577aa;">${fmtR(c.meta)}</td>
+      <td>
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${barW}%;background:${status.color};"></div></div>
+          <span style="font-size:11px;color:${status.color};font-family:'DM Mono',monospace;font-weight:700;">${c.vendas>0?pctAt:'0%'}</span>
+        </div>
+      </td>
+      <td style="font-size:11px;color:${status.color};">${status.label}</td>
+    </tr>`;
+});
+
+// ===================== INSIGHTS =====================
+const container = document.getElementById('insightsContainer');
+INSIGHTS.forEach(item => {
+  const acoesList = item.acoes.map(a =>
+    `<div class="insight-action">
+      <div class="action-dot" style="background:${item.cor};"></div>
+      <span class="action-text">${a}</span>
+    </div>`
+  ).join('');
+  container.innerHTML += `
+    <div class="insight-card" style="border-left:4px solid ${item.cor};border-color:${item.cor}22;margin-bottom:16px;">
+      <div class="insight-header">
+        <span class="insight-icon">${item.icon}</span>
+        <div style="flex:1;">
+          <div class="insight-title" style="color:${item.cor};">${item.titulo}</div>
+          <p class="insight-desc">${item.desc}</p>
+          <div class="insight-actions">${acoesList}</div>
+        </div>
+      </div>
+    </div>`;
+});
+</script>
+</body>
+</html>
